@@ -8,41 +8,55 @@
 ```text
 isvv-workshop/
 ├── docker/
-│   └── isvv-workshop:24.04                    # Docker image for workshop
+│   └── isvv-workshop:24.04.tar                # Docker image for workshop
 ├── docs/
 │   ├── Coding Rules for ISVV Workshop.pdf     # Coding rules the reviewed code must comply with
-│   ├── TDOC Detailed Design Document.pdf  # Design document for the reviewed code
+│   ├── TDOC Detailed Design Document.pdf      # Design document for the reviewed code
 │   ├── ISVV Workshop Presentation.pdf         # Today's presentation
+│   ├── TDOC ISVV CAR Report.docx              # 
 │   └── ESA ISVV Guide Rev. 2.pdf              # The official ISVV guide by ESA
 └── README.md                                  # This document (can be opened in VS Code with Ctrl+K V)
 ```
 
 ### Getting Started
+#### Downloading the files
+1. Make sure you have **[Git](https://git-scm.com/)** and **[Git LFS](https://git-lfs.com/)** installed on your machine.
+2. Open a Git Bash terminal, navigate to the desired location, initialize Git LFS, and clone the repository:
+```bash
+git lfs install
+git clone [https://github.com/IustinianSerban/isvv-workshop.git](https://github.com/IustinianSerban/isvv-workshop.git)
+```
+
 #### Preparing the environment 
-1. **Install WSL** on your machine by running the following command in your terminal: ```wsl --install```
+1. **Install WSL** on your machine by running the following command in an administrator terminal: 
+```bash
+wsl --install
+```
 2. **Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)** and confirm the Docker engine is running (with the [WSL 2 backend](https://docs.docker.com/desktop/features/wsl/) enabled).
 3. **Open Docker Desktop** and wait for the engine to finish starting.
-4. **Open a Terminal** in the ``isvv-workshop/docker/`` folder and run the following command to import the docker image:
-`docker load -i .\isvv-workshop-24.04.tar`
+4. **Open a Terminal** in the ``isvv-workshop/docker/`` folder and import the docker image:
+```bash
+docker load -i ./isvv-workshop-24.04.tar
+```
 
 #### Interacting with source code
 1. **Install [Visual Studio Code](https://code.visualstudio.com/)**.
-2. Open the **Extensions** view (``Ctrl + Shift + X``) and search for ``Dev Containers``.
-3. **Install [Container Tools](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers)**.
-4. Open the **Containers** view, expand **Images**, locate ``isvv-workshop`` tag ``24.04``, right-click it, and select **Run**.
-5. In the **Containers** section, find the running ``isvv-workshop:24.04`` container.
-6. Right-click the container and select **Attach Shell** - this opens the terminal where you will execute commands.
-7. Expand the container's **Files** section and browse to ``workspace/code`` folder.
-9. Right-click a source file and select **Open**.
+2. Open the **Extensions** view (``Ctrl + Shift + X``) and **Install [Container Tools](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers)**.
+3. Open the **Containers** sidebar view, expand **Images**, locate ``isvv-workshop`` with tag ``24.04``, right-click it, and select **Run**.
+4. In the **Containers** section, find the running ``isvv-workshop:24.04`` container.
+5. Right-click the container and select **Attach Shell** to open a terminal inside the environment.
+6. Expand the container's **Files** section and browse to ``/workspace/code`` folder.
+7. Right-click any source file and select **Open** to view or edit it in VS Code.
+8. Don't forget to save your progress with `Ctrl + S` after editing any file so your changes are applied inside the container.
 
-> **IMPORTANT:** **Do not Remove/Delete** the `isvv-workshop:24.04` container or image. Your work will be erased.
+> **IMPORTANT:** **Do not remove or delete** the `isvv-workshop:24.04` container or image as your work inside `/workspace` will be erased. When resuming work after closing VS Code, **do not click Run on the image again** (this creates a fresh container); instead, start and attach to your existing container under Containers.
 
 ### Docker Contents
 * **Name**: ``isvv-workshop:24.04``
 * **Base OS & Environment:** [Ubuntu 24.04 LTS](https://releases.ubuntu.com/24.04/)
 * **Folder Tree:**
 ```text
-workspace/
+/workspace/
 ├── scripts/
     ├── verify-tools-installed.sh  # Verifies if required dependencies are installed
     ├── run-code-analysis.sh       # Runs the code-review tools
@@ -61,9 +75,9 @@ workspace/
 
 
 #### II. Run Scripts 
-1. In ``scripts/isvv_car.mk``, set ``MAX_FUNCTIONS_IN_MODULE`` to the maximum function limit specified in ``Coding Rules For ISVV Workshop.pdf``.
-1. Open the container's **Shell terminal** (created in step 6. in [Interacting with source code](#interacting-with-source-code))
-2. **Run tool verification** and wait the script ot finish the setup:
+1. In ``/workspace/scripts/isvv_car.mk``, set ``MAX_FUNCTIONS_IN_MODULE`` to the maximum function limit specified in ``Coding Rules For ISVV Workshop.pdf``.
+1. Open the container's **Shell terminal** (from step 5 in [Interacting with source code](#interacting-with-source-code))
+2. **Run tool verification** and wait for the script to finish checking the environment:
 ```bash
 /workspace/scripts/verify-tools-installed.sh
 ```
@@ -73,10 +87,10 @@ workspace/
 /workspace/scripts/run-code-analysis.sh /workspace/code
 ```
 
-4. Check log files, filter warnings by criticality and document their impact in ``TDOC-ISVV CAR Report.docx``.
+4. Review the generated log files in `/workspace/scripts/out/`, filter warnings by criticality, and document their impact in `TDOC-ISVV CAR Report.docx` (provided with the workshop materials).
 
 #### III. Outputs
-All script outputs are located in ``scripts/out/`` folder:
+All script outputs are located in ``/workspace/scripts/out/`` folder:
 - ``buildlog.txt`` - Full compilation and linking output from arm-none-eabi-gcc (build-gcc), including compiler warnings
 - ``code.elf`` - Linked ARM Cortex-R5 ELF binary built by arm-none-eabi-gcc from all project C and assembly object files.
 - ``compile_commands_clang.json`` - Clang compilation database captured via bear, recording exact compiler flags and include paths for each unit.
